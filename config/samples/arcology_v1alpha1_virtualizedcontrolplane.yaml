@@ -1,0 +1,18 @@
+# The smallest valid control plane: the Plain backend (ordinary pods, no virtualization), bound
+# to the shared pool above. Defaults fill in the service type, node connectivity, PKI mode and
+# upgrade policy. Leave spec.controlPlaneEndpoint out: the controller writes it.
+apiVersion: arcology.skeptomai.com/v1alpha1
+kind: VirtualizedControlPlane
+metadata:
+  name: tenant-a
+  namespace: default
+spec:
+  version: v1.35.5
+  replicas: 3
+  virtualization:
+    backend: Plain
+  dataStoreRef:
+    name: pool-a
+  network:
+    podCIDR: 10.244.0.0/16
+    serviceCIDR: 10.96.0.0/12

@@ -1,0 +1,25 @@
+#cloud-config
+ssh_authorized_keys:
+  - __SSH_PUBKEY__
+write_files:
+  - path: /etc/rancher/k3s/registries.yaml
+    content: |
+      mirrors:
+        "192.0.2.2:5004":
+          endpoint: ["http://192.0.2.2:5004"]
+  - path: /usr/local/bin/capi-env-up.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Guest bring-up: data disk, then a single-node k3s (service/cluster CIDRs that do not overlap the outer cluster).
+      set -uo pipefail
+      con() { echo "CE: $*" > /dev/ttyS0; }
+      dev=$(ls /dev/disk/by-id/*DATA* 2>/dev/null | head -1); [ -n "$dev" ] || { con FATAL no data disk; exit 1; }
+      mkfs.ext4 -q "$dev" && mkdir -p /data /var/lib/rancher && mount "$dev" /data && mkdir -p /data/rancher && mount --bind /data/rancher /var/lib/rancher || { con FATAL disk; exit 1; }
+      con step=k3s
+      curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.35.5+k3s1 sh -s - server --cluster-cidr 10.52.0.0/16 --service-cidr 10.53.0.0/16 --write-kubeconfig-mode 644 --tls-san 127.0.0.1 --tls-san 198.51.100.64 >/tmp/k3s-install.log 2>&1 || { con "FATAL k3s $(tail -c 300 /tmp/k3s-install.log)"; exit 1; }
+      for i in $(seq 1 60); do k3s kubectl get nodes 2>/dev/null | grep -q " Ready" && break; sleep 5; done
+      con "step=ready $(k3s kubectl get nodes --no-headers 2>&1 | head -1)"
+      con CE_DONE
+runcmd:
+  - [ bash, -c, "nohup /usr/local/bin/capi-env-up.sh > /var/log/capi-env-up.log 2>&1 &" ]

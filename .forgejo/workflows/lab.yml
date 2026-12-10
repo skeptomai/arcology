@@ -1,0 +1,102 @@
+# Lab suites in CI. STAGED: this workflow only runs on manual dispatch, and only the lab runner (label "lab", deploy/ci-lab/)
+# can take it; until that runner is installed a dispatched run just waits. It never runs on push or pull request, and there is
+# no schedule yet (scheduling is an owner decision; see docs/decisions/D9-lab-ci.md).
+#
+# What it does: checks the lab is ready, optionally builds and deploys the manager for this commit, runs every lab suite for the
+# chosen backend RUNS times (hack/lab/run-all.sh, the gate runner), and keeps the results on the runner.
+name: lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: "Backend under test: Plain or Kata"
+        default: "Plain"
+        type: choice
+        options: [Plain, Kata]
+      runs:
+        description: "Runs per suite: 1 for a routine check, 3 for a milestone exit gate (three in a row)"
+        default: "1"
+        type: string
+      suites:
+        description: "Space-separated suites (empty = the backend's default set)"
+        default: ""
+        type: string
+      kill:
+        description: "Kata K3 failure injection: kill the VMM (default) or the shim (pelagos#641)"
+        default: "vmm"
+        type: choice
+        options: [vmm, shim]
+      deploy:
+        description: "Build the manager image for this commit and deploy it first (changes the live manager)"
+        default: false
+        type: boolean
+
+concurrency:
+  group: lab
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: lab
+    timeout-minutes: 300
+    env:
+      BACKEND: ${{ inputs.backend }}
+      RUNS: ${{ inputs.runs }}
+      SUITES: ${{ inputs.suites }}
+      KILL: ${{ inputs.kill }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+          git -C src log -1 --oneline
+
+      - name: Shutdown guard (the lab powers off at 21:00 America/Los_Angeles)
+        run: |
+          set -eu
+          now=$(TZ=America/Los_Angeles date +%H:%M); h=${now%:*}; m=${now#*:}
+          left=$(( (21 - 10#$h) * 60 - 10#$m ))
+          # About 70 minutes per run of every suite is a safe estimate for the full set.
+          need=$(( ${RUNS:-3} * 70 ))
+          echo "local time $now, $left minutes to 21:00, a full set needs about $need"
+          if [ "$left" -gt 0 ] && [ "$left" -lt "$need" ]; then
+            echo "Not enough time before the nightly shutdown. Defer it or lower runs." >&2
+            exit 1
+          fi
+
+      - name: Preflight
+        run: src/hack/lab/preflight.sh
+
+      - name: Build and deploy the manager for this commit
+        if: ${{ inputs.deploy }}
+        run: |
+          set -eu
+          cd src
+          sha=$(git rev-parse --short HEAD)
+          make image IMG=192.0.2.2:5004/arcology/manager:${sha}
+          make deploy IMG=192.0.2.2:5004/arcology/manager:${sha}
+          kubectl -n arcology-system rollout status deploy/arcology-controller-manager --timeout=180s
+
+      - name: Run the lab suites (gate runner)
+        run: |
+          cd src
+          # Results are copied after every suite. Forgejo ends any task after 3 hours (its default ENDLESS_TASK_TIMEOUT; not
+          # configurable from here), so a gate that would take longer must be split into several dispatches.
+          d="/data/results/$(date +%Y%m%d-%H%M%S)-${{ github.sha }}-${BACKEND}"
+          echo "$d" > ../keepdir
+          LAB_RESULTS_KEEP="$d" hack/lab/run-all.sh
+
+      - name: Keep the results on the runner
+        if: ${{ always() }}
+        run: |
+          set -eu
+          d="$(cat keepdir 2>/dev/null || echo "/data/results/$(date +%Y%m%d-%H%M%S)-${{ github.sha }}-${BACKEND}")"
+          mkdir -p "$d"; cp -r src/hack/lab/results/. "$d/" || true
+          echo "results kept at $d on the runner"

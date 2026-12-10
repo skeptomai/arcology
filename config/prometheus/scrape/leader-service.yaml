@@ -1,0 +1,13 @@
+# One stable scrape target for an external Prometheus: a NodePort Service that selects only the pod that currently holds the leader lease
+# (the leader labels its own pod, internal/observability/leaderlabel.go). Scrape any node's IP on port 30843 over HTTPS with the bearer token
+# from scrape-access.yaml. Not part of `make deploy`: kubectl apply -f config/prometheus/scrape/leader-service.yaml
+apiVersion: v1
+kind: Service
+metadata: {name: arcology-metrics-leader, namespace: arcology-system}
+spec:
+  type: NodePort
+  selector:
+    control-plane: controller-manager
+    app.kubernetes.io/name: arcology
+    arcology.skeptomai.com/leader: "true"
+  ports: [{name: https, port: 8443, targetPort: 8443, nodePort: 30843, protocol: TCP}]

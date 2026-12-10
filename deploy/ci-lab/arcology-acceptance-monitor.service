@@ -1,0 +1,5 @@
+[Unit]
+Description=Arcology acceptance run monitor (Pushover on pass, fail, stall)
+[Service]
+Type=oneshot
+ExecStart=/srv/lab-storage/opt/arcology-ci-lab/acceptance-monitor.sh

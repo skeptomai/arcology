@@ -1,0 +1,845 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.22.0
+  name: virtualizedcontrolplanes.arcology.skeptomai.com
+spec:
+  group: arcology.skeptomai.com
+  names:
+    categories:
+    - cluster-api
+    kind: VirtualizedControlPlane
+    listKind: VirtualizedControlPlaneList
+    plural: virtualizedcontrolplanes
+    shortNames:
+    - vcp
+    singular: virtualizedcontrolplane
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=="Ready")].status
+      name: Ready
+      type: string
+    - jsonPath: .status.conditions[?(@.type=="Available")].status
+      name: Available
+      type: string
+    - jsonPath: .spec.version
+      name: Version
+      type: string
+    - jsonPath: .spec.virtualization.backend
+      name: Backend
+      type: string
+    - jsonPath: .spec.controlPlaneEndpoint.host
+      name: Endpoint
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          VirtualizedControlPlane is a Kubernetes control plane that runs as a virtualized workload on a
+          management cluster. It implements the Cluster API ControlPlane contract (v1beta2).
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec defines the desired state of VirtualizedControlPlane
+            properties:
+              addons:
+                default: {}
+                description: |-
+                  addons selects the tenant-side addons.
+                  The empty default makes the object exist so that its children's defaults apply.
+                properties:
+                  coreDNS:
+                    default: Enabled
+                    description: coreDNS installs CoreDNS in the tenant cluster.
+                    enum:
+                    - Enabled
+                    - Disabled
+                    type: string
+                type: object
+              components:
+                description: components tunes the control plane components.
+                properties:
+                  apiServer:
+                    description: apiServer tunes kube-apiserver.
+                    properties:
+                      extraArgs:
+                        description: extraArgs are appended to the component's command
+                          line.
+                        items:
+                          maxLength: 512
+                          type: string
+                        maxItems: 64
+                        type: array
+                        x-kubernetes-list-type: atomic
+                      resources:
+                        description: resources override the component's requests and
+                          limits.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This field depends on the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                  controllerManager:
+                    description: controllerManager tunes kube-controller-manager.
+                    properties:
+                      extraArgs:
+                        description: extraArgs are appended to the component's command
+                          line.
+                        items:
+                          maxLength: 512
+                          type: string
+                        maxItems: 64
+                        type: array
+                        x-kubernetes-list-type: atomic
+                      resources:
+                        description: resources override the component's requests and
+                          limits.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This field depends on the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                  scheduler:
+                    description: scheduler tunes kube-scheduler.
+                    properties:
+                      extraArgs:
+                        description: extraArgs are appended to the component's command
+                          line.
+                        items:
+                          maxLength: 512
+                          type: string
+                        maxItems: 64
+                        type: array
+                        x-kubernetes-list-type: atomic
+                      resources:
+                        description: resources override the component's requests and
+                          limits.
+                        properties:
+                          claims:
+                            description: |-
+                              Claims lists the names of resources, defined in spec.resourceClaims,
+                              that are used by this container.
+
+                              This field depends on the
+                              DynamicResourceAllocation feature gate.
+
+                              This field is immutable. It can only be set for containers.
+                            items:
+                              description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                              properties:
+                                name:
+                                  description: |-
+                                    Name must match the name of one entry in pod.spec.resourceClaims of
+                                    the Pod where this field is used. It makes that resource available
+                                    inside a container.
+                                  type: string
+                                request:
+                                  description: |-
+                                    Request is the name chosen for a request in the referenced claim.
+                                    If empty, everything from the claim is made available, otherwise
+                                    only the result of this request.
+                                  type: string
+                              required:
+                              - name
+                              type: object
+                            type: array
+                            x-kubernetes-list-map-keys:
+                            - name
+                            x-kubernetes-list-type: map
+                          limits:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Limits describes the maximum amount of compute resources allowed.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                          requests:
+                            additionalProperties:
+                              anyOf:
+                              - type: integer
+                              - type: string
+                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                              x-kubernetes-int-or-string: true
+                            description: |-
+                              Requests describes the minimum amount of compute resources required.
+                              If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                              otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                              More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                            type: object
+                        type: object
+                    type: object
+                type: object
+              controlPlaneEndpoint:
+                description: |-
+                  controlPlaneEndpoint is where the API is served.
+                  CAPI contract: spec.controlPlaneEndpoint. Because this controller generates the endpoint,
+                  the controller writes it. This is the one place the controller writes to spec, so GitOps
+                  manifests must leave it out and the controller must use its own field manager.
+                properties:
+                  host:
+                    description: host is the address or DNS name of the API server.
+                    maxLength: 512
+                    minLength: 1
+                    type: string
+                  port:
+                    description: port is the TCP port of the API server.
+                    format: int32
+                    maximum: 65535
+                    minimum: 1
+                    type: integer
+                type: object
+              dataStoreRef:
+                description: dataStoreRef binds the control plane to a datastore pool.
+                properties:
+                  backup:
+                    description: backup configures scheduled backups of this tenant's
+                      data.
+                    properties:
+                      keep:
+                        description: keep is how many backups to retain.
+                        format: int32
+                        maximum: 1000
+                        minimum: 1
+                        type: integer
+                      schedule:
+                        description: schedule is a cron expression.
+                        maxLength: 128
+                        minLength: 1
+                        type: string
+                    required:
+                    - schedule
+                    type: object
+                  deletePolicy:
+                    default: Retain
+                    description: deletePolicy says whether the tenant's data is kept
+                      when the control plane is deleted.
+                    enum:
+                    - Retain
+                    - Delete
+                    type: string
+                  name:
+                    description: |-
+                      name is the VirtualizedControlPlaneDataStore to bind to. It cannot be changed in this
+                      version; moving a tenant between pools is a planned feature.
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                    x-kubernetes-validations:
+                    - message: name is immutable
+                      rule: self == oldSelf
+                required:
+                - name
+                type: object
+              identity:
+                description: identity wires the control plane to a SPIFFE trust domain.
+                properties:
+                  trustDomain:
+                    description: trustDomain is the SPIFFE trust domain the control
+                      plane belongs to.
+                    maxLength: 255
+                    minLength: 1
+                    type: string
+                required:
+                - trustDomain
+                type: object
+              network:
+                description: network describes how the control plane is exposed.
+                properties:
+                  address:
+                    description: address pins the endpoint address, if one is wanted.
+                    maxLength: 45
+                    type: string
+                    x-kubernetes-validations:
+                    - message: address must be a valid IP address
+                      rule: isIP(self)
+                  dnsNames:
+                    description: dnsNames become subject alternative names on the
+                      API server certificate.
+                    items:
+                      maxLength: 253
+                      type: string
+                    maxItems: 16
+                    type: array
+                    x-kubernetes-list-type: set
+                  nodeConnectivity:
+                    default: Direct
+                    description: nodeConnectivity is how the control plane reaches
+                      workers. Direct is the default.
+                    enum:
+                    - Direct
+                    - Konnectivity
+                    type: string
+                  podCIDR:
+                    description: podCIDR is the pod network of the tenant cluster.
+                    maxLength: 49
+                    type: string
+                    x-kubernetes-validations:
+                    - message: podCIDR must be a valid CIDR
+                      rule: isCIDR(self)
+                  serviceCIDR:
+                    description: serviceCIDR is the service network of the tenant
+                      cluster.
+                    maxLength: 49
+                    type: string
+                    x-kubernetes-validations:
+                    - message: serviceCIDR must be a valid CIDR
+                      rule: isCIDR(self)
+                  serviceType:
+                    default: LoadBalancer
+                    description: serviceType is how the API endpoint is exposed.
+                    enum:
+                    - LoadBalancer
+                    - ClusterIP
+                    - SharedSNI
+                    type: string
+                required:
+                - podCIDR
+                - serviceCIDR
+                type: object
+                x-kubernetes-validations:
+                - message: dnsNames must name the endpoint when serviceType is SharedSNI
+                  rule: self.serviceType != 'SharedSNI' || (has(self.dnsNames) &&
+                    size(self.dnsNames) > 0)
+              pki:
+                default: {}
+                description: |-
+                  pki configures certificate issuance.
+                  The empty default makes the object exist so that its children's defaults apply.
+                properties:
+                  certificateValiditySeconds:
+                    description: certificateValiditySeconds is how long issued certificates
+                      are valid.
+                    format: int32
+                    maximum: 315360000
+                    minimum: 3600
+                    type: integer
+                  issuerRef:
+                    description: issuerRef names the cert-manager issuer when mode
+                      is CertManager.
+                    properties:
+                      group:
+                        description: group of the referent.
+                        maxLength: 253
+                        type: string
+                      kind:
+                        description: kind of the referent.
+                        maxLength: 63
+                        minLength: 1
+                        type: string
+                      name:
+                        description: name of the referent.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                    required:
+                    - kind
+                    - name
+                    type: object
+                  mode:
+                    default: BuiltIn
+                    description: mode selects who issues the certificates.
+                    enum:
+                    - BuiltIn
+                    - CertManager
+                    type: string
+                  rotateBeforeSeconds:
+                    description: rotateBeforeSeconds is how long before expiry certificates
+                      are replaced.
+                    format: int32
+                    maximum: 315360000
+                    minimum: 60
+                    type: integer
+                type: object
+              replicas:
+                description: |-
+                  replicas is the number of API server replicas.
+                  CAPI contract: spec.replicas, also the scale subresource's spec path.
+                format: int32
+                maximum: 9
+                minimum: 1
+                type: integer
+              upgrade:
+                default: {}
+                description: |-
+                  upgrade controls how version changes roll out.
+                  The empty default makes the object exist so that its children's defaults apply.
+                properties:
+                  maxUnavailable:
+                    description: maxUnavailable is how many replicas may be down during
+                      a rollout.
+                    format: int32
+                    maximum: 8
+                    minimum: 0
+                    type: integer
+                  onFailure:
+                    default: Pause
+                    description: |-
+                      onFailure is what happens when a rollout stops making progress. Pause is the only value
+                      for now; Rollback is planned.
+                    enum:
+                    - Pause
+                    type: string
+                type: object
+              version:
+                description: |-
+                  version is the Kubernetes version of the control plane, for example v1.35.5.
+                  CAPI contract: spec.version, a required string of 1 to 256 characters.
+                maxLength: 256
+                minLength: 1
+                type: string
+              virtualization:
+                description: virtualization chooses the runtime that hosts the control
+                  plane.
+                properties:
+                  backend:
+                    description: |-
+                      backend is the runtime that hosts the control plane. It cannot be changed after creation:
+                      a Kata pod and a KubeVirt VM are different objects.
+                    enum:
+                    - Kata
+                    - KubeVirt
+                    - Plain
+                    type: string
+                    x-kubernetes-validations:
+                    - message: backend is immutable
+                      rule: self == oldSelf
+                  kata:
+                    description: kata holds Kata-only settings.
+                    properties:
+                      nodeSelector:
+                        additionalProperties:
+                          type: string
+                        description: nodeSelector restricts the control plane to nodes
+                          where Kata is installed.
+                        maxProperties: 16
+                        type: object
+                      runtimeClassName:
+                        default: kata
+                        description: runtimeClassName is the RuntimeClass that selects
+                          the Kata runtime.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                    type: object
+                  kubeVirt:
+                    description: kubeVirt holds KubeVirt-only settings.
+                    properties:
+                      evictionStrategy:
+                        default: None
+                        description: |-
+                          evictionStrategy says what a node drain does to a virtual machine. None (the default): the VM's pod is evicted like any pod
+                          (the PodDisruptionBudget keeps another replica serving) and the VM starts again on another node, about one boot later. LiveMigrate
+                          and LiveMigrateIfPossible ask KubeVirt to move the running VM first; that needs storage and a network the VM can be migrated
+                          with (not a container disk with virtiofs shares, as used in the lab), otherwise the drain blocks until it times out.
+                        enum:
+                        - None
+                        - LiveMigrate
+                        - LiveMigrateIfPossible
+                        type: string
+                      image:
+                        description: |-
+                          image is the guest image reference containing the control plane binaries. With no tag or digest it is a repository and
+                          the Kubernetes version is its tag (one image per version, so an upgrade changes the image); with a tag or digest it is used as given.
+                        maxLength: 512
+                        minLength: 1
+                        type: string
+                      materialDelivery:
+                        default: VirtioFS
+                        description: |-
+                          materialDelivery says how rotated Secrets reach the running guest. VirtioFS propagates
+                          updates to a running guest; CloudInit delivers once at boot and never updates.
+                        enum:
+                        - VirtioFS
+                        - CloudInit
+                        type: string
+                      nodeSelector:
+                        additionalProperties:
+                          type: string
+                        description: nodeSelector restricts the virtual machines to
+                          nodes with these labels (nodes where KubeVirt runs guests).
+                        maxProperties: 16
+                        type: object
+                      storageClassName:
+                        description: storageClassName is the storage class for the
+                          guest disk.
+                        maxLength: 253
+                        minLength: 1
+                        type: string
+                    required:
+                    - image
+                    type: object
+                  plain:
+                    description: plain holds Plain-only settings.
+                    properties:
+                      nodeSelector:
+                        additionalProperties:
+                          type: string
+                        description: |-
+                          nodeSelector restricts the control plane pods to nodes with these labels. Operators use it to keep
+                          control planes off nodes that belong to something else.
+                        maxProperties: 16
+                        type: object
+                    type: object
+                required:
+                - backend
+                type: object
+                x-kubernetes-validations:
+                - message: plain may only be set when backend is Plain
+                  rule: '!has(self.plain) || self.backend == ''Plain'''
+                - message: kata may only be set when backend is Kata
+                  rule: '!has(self.kata) || self.backend == ''Kata'''
+                - message: kubeVirt may only be set when backend is KubeVirt
+                  rule: '!has(self.kubeVirt) || self.backend == ''KubeVirt'''
+                - message: kubeVirt is required when backend is KubeVirt
+                  rule: self.backend != 'KubeVirt' || has(self.kubeVirt)
+            required:
+            - dataStoreRef
+            - network
+            - version
+            - virtualization
+            type: object
+          status:
+            description: status defines the observed state of VirtualizedControlPlane
+            properties:
+              availableReplicas:
+                description: |-
+                  availableReplicas is the number of replicas that are available.
+                  CAPI contract: status.availableReplicas.
+                format: int32
+                type: integer
+              backup:
+                description: backup reports the last on-demand backup (annotation
+                  arcology.skeptomai.com/backup-now).
+                properties:
+                  lastBackupID:
+                    description: lastBackupID is the id of the last successful backup,
+                      the value to put in the restore-from annotation.
+                    maxLength: 253
+                    type: string
+                  lastBackupTime:
+                    description: lastBackupTime is when that backup finished.
+                    format: date-time
+                    type: string
+                  lastRequest:
+                    description: lastRequest is the value of the backup-now annotation
+                      that this status answers.
+                    maxLength: 253
+                    type: string
+                  message:
+                    description: message says why the last attempt failed, if it did.
+                    maxLength: 1024
+                    type: string
+                type: object
+              certificatesExpire:
+                description: certificatesExpire is the earliest expiry among the control
+                  plane's certificates.
+                format: date-time
+                type: string
+              conditions:
+                description: |-
+                  conditions report the state of the control plane. See conditions.go for the types.
+                  K8s convention: metav1.Condition with per-condition observedGeneration.
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              dataStoreBoundName:
+                description: |-
+                  dataStoreBoundName is the datastore pool actually bound, which can differ from the
+                  requested one while a move is in progress.
+                maxLength: 253
+                type: string
+              initialization:
+                description: |-
+                  initialization reports first-time readiness.
+                  CAPI contract: status.initialization.controlPlaneInitialized.
+                properties:
+                  controlPlaneInitialized:
+                    description: |-
+                      controlPlaneInitialized is true once the API server has answered through its endpoint.
+                      CAPI contract: mandatory.
+                    type: boolean
+                type: object
+              observedGeneration:
+                description: |-
+                  observedGeneration is the spec generation the controller last acted on.
+                  K8s convention and kstatus.
+                format: int64
+                type: integer
+              readyReplicas:
+                description: |-
+                  readyReplicas is the number of replicas that are ready.
+                  CAPI contract: status.readyReplicas.
+                format: int32
+                type: integer
+              replicas:
+                description: |-
+                  replicas is the number of replicas that exist.
+                  CAPI contract: status.replicas, the scale subresource's status path.
+                format: int32
+                type: integer
+              restore:
+                description: restore reports the restore requested with the annotation
+                  arcology.skeptomai.com/restore-from.
+                properties:
+                  id:
+                    description: id is the backup being restored (the restore-from
+                      annotation's value).
+                    maxLength: 253
+                    type: string
+                  message:
+                    description: message carries the error of a Failed restore.
+                    maxLength: 1024
+                    type: string
+                  phase:
+                    description: phase is Stopping, Restoring, Completed or Failed.
+                    enum:
+                    - Stopping
+                    - Restoring
+                    - Completed
+                    - Failed
+                    type: string
+                  startedTime:
+                    description: startedTime is when the restore began.
+                    format: date-time
+                    type: string
+                required:
+                - id
+                - phase
+                type: object
+              selector:
+                description: |-
+                  selector is a label selector for the workload, as a string, for the scale subresource.
+                  CAPI contract: scale subresource selector path.
+                maxLength: 4096
+                type: string
+              upToDateReplicas:
+                description: |-
+                  upToDateReplicas is the number of replicas running the desired version.
+                  CAPI contract: status.upToDateReplicas.
+                format: int32
+                type: integer
+              versions:
+                description: |-
+                  versions lists the versions currently running, oldest first.
+                  CAPI contract: status.versions, a list of {version, replicas} (status.version is deprecated,
+                  so it is not used). Confirmed against cluster.x-k8s.io/v1beta2 StatusVersion.
+                items:
+                  description: |-
+                    StatusVersion is a Kubernetes version and the number of replicas running it.
+                    CAPI contract: the element type of status.versions (Cluster API's StatusVersion).
+                  properties:
+                    replicas:
+                      description: replicas is the number of replicas at this version.
+                      format: int32
+                      minimum: 1
+                      type: integer
+                    version:
+                      description: version is the Kubernetes version.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                  required:
+                  - version
+                  type: object
+                maxItems: 8
+                type: array
+                x-kubernetes-list-type: atomic
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      scale:
+        labelSelectorPath: .status.selector
+        specReplicasPath: .spec.replicas
+        statusReplicasPath: .status.replicas
+      status: {}

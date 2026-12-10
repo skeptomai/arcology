@@ -1,0 +1,22 @@
+# Forgejo runner configuration for Arcology CI. Installed at /data/config.yml in the container.
+log:
+  level: info
+
+runner:
+  file: /data/.runner
+  # One job at a time: lab-host is a shared storage and monitoring host, so CI must not pile up.
+  capacity: 1
+  timeout: 45m
+  fetch_timeout: 5s
+  fetch_interval: 5s
+  # "host" mode: steps run directly inside this container (which has Go, make and git). There is no
+  # container engine here on purpose; the host's Docker socket belongs to TrueNAS and is not exposed.
+  labels:
+    - "self-hosted:host"
+
+cache:
+  # Go modules, the build cache and downloaded tools use /cache directly (see the workflow).
+  enabled: false
+
+host:
+  workdir_parent: /data/work

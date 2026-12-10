@@ -1,0 +1,18 @@
+# Forgejo runner settings for the lab-suite runner. Installed at /etc/arcology-lab-runner.yml in the container.
+log:
+  level: info
+runner:
+  file: /data/.runner
+  # One job at a time, and a long timeout: a full gate is about an hour per run of every suite, and the lab suites
+  # change the shared cluster, so two must never overlap.
+  capacity: 1
+  timeout: 5h
+  fetch_timeout: 5s
+  fetch_interval: 10s
+  # Its own label: workflows that say `runs-on: lab` run here and nowhere else; the push CI runner (`self-hosted`) never takes them.
+  labels:
+    - "lab:host"
+cache:
+  enabled: false
+host:
+  workdir_parent: /data/work

@@ -1,0 +1,6 @@
+2026-12-06T16:31:32+00:00 start backend=KubeVirt run=1 image=192.0.2.2:5004/arcology/manager:bf09255 commit=bf09255
+2026-12-06T16:31:32+00:00 preflight
+2026-12-06T16:31:32+00:00 fresh controller: delete and redeploy the manager (192.0.2.2:5004/arcology/manager:bf09255)
+2026-12-06T16:31:47+00:00 leak check
+2026-12-06T16:31:47+00:00 acceptance: make acceptance BACKEND=KubeVirt RUN=1
+2026-12-06T18:00:38+00:00 pass backend=KubeVirt run=1 (15 criteria passed; report in acceptance/)

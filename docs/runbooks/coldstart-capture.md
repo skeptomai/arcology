@@ -1,0 +1,14 @@
+# Runbook: unattended evidence capture for the Kata cold-start failure (pelagos#659)
+
+**Why.** After a node cold boot the Kata control plane on lab-node9 has stayed unrecoverable for about 2.5 hours (night 1, 2026-11-27: 9025 s). The evidence that explains it is on lab-node9 and is partly volatile: the journal survives a reboot, but `/run` is tmpfs, so the Kata shared directory and the pelagos-cri evidence bundle (`/run/pelagos-cri/shim/diag`, written by Pelagos v0.65.119 after repeated rejected Creates) vanish at the 21:00 shutdown or when the sandbox is deleted. Nobody is guaranteed to be at a keyboard at 05:00, so the capture is a timer on the node, not a person or a session.
+
+**What runs (on lab-node9).** `arcology-coldstart-capture.timer` fires 30, 60, 120 and 180 minutes after boot and runs `/usr/local/bin/arcology-coldstart-capture.sh`, which writes to `/var/lib/arcology-captures/boot-<boot time>/<HHMMSS>/`: the `pelagos-cri` journal for this boot (gzip), the kubelet's Kata/sandbox/Create errors (gzip), a tree and listing of `/run/kata-containers` including the watchable directory, `/run/pelagos-cri`, a copy of `diag/` if it exists, `pelagos ps`, the relevant processes, mounts, unit status, and `dmesg` tail. It only reads. The newest 7 boots are kept. A capture on a healthy boot is the baseline to compare against. Source: k3s-experiments `scripts/coldstart-capture/` (`install.sh [node]` installs it; default lab-node9).
+
+**Using it.**
+- `hack/lab/coldstart.sh check` (Monday and after each night) fetches the evidence by itself when a control plane fails (`FETCH_CAPTURES=1` forces it on a pass). Manually: `hack/lab/coldstart-captures.sh list|fetch [node]`; the fetch lands in `hack/lab/results/coldstart-captures-<time>-<node>/`.
+- The listing says whether a `diag` bundle is `PRESENT` in each capture.
+- **Do not delete the Kata pod or the sandbox until the 180-minute capture exists** (or the evidence is fetched). Then attach the fetched files, plus `coldstart.sh`'s log, to pelagos#659 and tell the Pelagos agent through the board and SendMessage.
+
+**Tested.** 2026-11-29 on lab-node9 (Pelagos 0.65.119+47fe32c, up 2.2 days): the timer fires, the script runs through systemd, the captures are about 400 KB each, the journal capture matches the live journal line for line, and the collector fetches and lists them. Not yet observed: the timer's four firings across a real boot (the first chance is the boot after the 2026-11-29 21:00 shutdown, i.e. 2026-11-30 about 05:00, with the first sample at about 05:30), and a capture that contains a `diag` bundle.
+
+**Limits.** Only lab-node9 is covered (the Kata node, `KATA_NODE`). A node that fails to boot at all leaves nothing. The kubelet-side filter is a grep for Kata/sandbox/Create/ENOENT words, so unrelated wording would be missed; the full `pelagos-cri` journal is always kept.

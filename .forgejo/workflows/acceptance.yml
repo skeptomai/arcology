@@ -1,0 +1,241 @@
+# M15 acceptance (G15): three consecutive green runs per backend, each from a freshly installed controller. STAGED: manual dispatch only, taken only by the
+# lab runner (label "lab", deploy/ci-lab/, running on lab-host). Each backend is its own chain of three jobs (`needs`), so the first red run stops that backend's chain; the runner takes one job at a time (a green streak is three in
+# a row; start over after a fix). Each job is its own task, so each gets Forgejo's 3 hour limit. Progress: /data/results/acceptance-<commit>/<backend>-run<N>/STATUS
+# on the runner, watched by deploy/ci-lab/acceptance-monitor.sh on lab-host (Pushover on pass, fail and stall). See docs/acceptance/README.md.
+name: acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: "Plain, Kata, KubeVirt or All (All runs the three chains one after another)"
+        default: "Plain"
+        type: choice
+        options: [Plain, Kata, KubeVirt, All]
+      runs:
+        description: "Runs per backend: 1 to check the setup, 3 for the gate (three consecutive green runs)"
+        default: "3"
+        type: choice
+        options: ["1", "2", "3"]
+      ignore_shutdown_guard:
+        description: "Skip the 21:00 shutdown guard (use when the nightly automation is paused or the shutdown was moved)"
+        default: false
+        type: boolean
+concurrency:
+  group: lab
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: lab
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+          # hack/image/build.sh fetches a remote named "forgejo" to check the commit is on main
+          git -C src remote rename origin forgejo
+          git -C src config http.extraHeader "Authorization: Basic ${auth}"
+      - name: Build the manager image for this commit (on the cluster, with Pelagos)
+        run: |
+          set -eu; cd src; make image IMG=192.0.2.2:5004/arcology/manager:$(git rev-parse --short HEAD)
+  plain-1:
+    if: ${{ inputs.backend == 'All' || inputs.backend == 'Plain' }}
+    needs: [build]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: Plain
+      RUN: "1"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 1 on Plain
+        run: src/hack/ci/acceptance-job.sh
+  plain-2:
+    if: ${{ (inputs.backend == 'All' || inputs.backend == 'Plain') && inputs.runs != '1' }}
+    needs: [build, plain-1]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: Plain
+      RUN: "2"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 2 on Plain
+        run: src/hack/ci/acceptance-job.sh
+  plain-3:
+    if: ${{ (inputs.backend == 'All' || inputs.backend == 'Plain') && inputs.runs == '3' }}
+    needs: [build, plain-2]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: Plain
+      RUN: "3"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 3 on Plain
+        run: src/hack/ci/acceptance-job.sh
+  kata-1:
+    if: ${{ inputs.backend == 'All' || inputs.backend == 'Kata' }}
+    needs: [build]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: Kata
+      RUN: "1"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 1 on Kata
+        run: src/hack/ci/acceptance-job.sh
+  kata-2:
+    if: ${{ (inputs.backend == 'All' || inputs.backend == 'Kata') && inputs.runs != '1' }}
+    needs: [build, kata-1]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: Kata
+      RUN: "2"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 2 on Kata
+        run: src/hack/ci/acceptance-job.sh
+  kata-3:
+    if: ${{ (inputs.backend == 'All' || inputs.backend == 'Kata') && inputs.runs == '3' }}
+    needs: [build, kata-2]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: Kata
+      RUN: "3"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 3 on Kata
+        run: src/hack/ci/acceptance-job.sh
+  kubevirt-1:
+    if: ${{ inputs.backend == 'All' || inputs.backend == 'KubeVirt' }}
+    needs: [build]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: KubeVirt
+      RUN: "1"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 1 on KubeVirt
+        run: src/hack/ci/acceptance-job.sh
+  kubevirt-2:
+    if: ${{ (inputs.backend == 'All' || inputs.backend == 'KubeVirt') && inputs.runs != '1' }}
+    needs: [build, kubevirt-1]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: KubeVirt
+      RUN: "2"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 2 on KubeVirt
+        run: src/hack/ci/acceptance-job.sh
+  kubevirt-3:
+    if: ${{ (inputs.backend == 'All' || inputs.backend == 'KubeVirt') && inputs.runs == '3' }}
+    needs: [build, kubevirt-2]
+    runs-on: lab
+    timeout-minutes: 170
+    env:
+      BACKEND: KubeVirt
+      RUN: "3"
+      NEED_MIN: ${{ inputs.ignore_shutdown_guard && '0' || '110' }}
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+      - name: Acceptance run 3 on KubeVirt
+        run: src/hack/ci/acceptance-job.sh

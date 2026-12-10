@@ -1,0 +1,82 @@
+# Shared Postgres pool for the spike, in its own namespace so it never mixes with the etcd pool.
+# One Postgres server holds one database and one role per tenant. kine (the etcd-API shim) runs as a
+# sidecar of each tenant's apiserver and translates etcd calls into SQL on that tenant's database.
+#
+# This is a SINGLE instance on local-path storage: it has no replication or failover. The etcd pool is a
+# three-member replicated cluster. That difference is real and is recorded in the results; a replicated
+# Postgres (for example with an operator) would be a separate piece of work.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spike-pg
+  labels:
+    purpose: datastore-pool-spike
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: spike-pg
+spec:
+  selector:
+    app: postgres
+  ports:
+    - {name: postgres, port: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: spike-pg
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [lab-node7, lab-node8, lab-node9]}
+      containers:
+        - name: postgres
+          image: docker.io/library/postgres:17-bookworm
+          args:
+            - -c
+            - max_connections=400
+            - -c
+            - shared_buffers=1GB
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: pg-admin, key: password}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          ports:
+            - {name: postgres, containerPort: 5432}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres"]
+            periodSeconds: 5
+          resources:
+            # Same aggregate limits as the three-member etcd pool (3 x 2 CPUs, 3 x 2 GiB), so the
+            # comparison is fair. The first run used 2 CPUs and Postgres was pinned at that limit.
+            requests: {cpu: "2", memory: 2Gi}
+            limits: {cpu: "6", memory: 6Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 10Gi

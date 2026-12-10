@@ -1,0 +1,213 @@
+######## N=2 2026-12-03T10:37:17-08:00
+-- /dev/shm
+tmpfs              21876  1779     20098   9% /dev/shm
+MemAvailable:   27864280 kB
+Shmem:           1948068 kB
+-- qemu processes: running / defunct
+3 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=4 2026-12-03T10:38:36-08:00
+-- /dev/shm
+tmpfs              21876  2932     18944  14% /dev/shm
+MemAvailable:   26641704 kB
+Shmem:           3129644 kB
+-- qemu processes: running / defunct
+5 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=6 2026-12-03T10:39:54-08:00
+-- /dev/shm
+tmpfs              21876  4104     17773  19% /dev/shm
+MemAvailable:   25380472 kB
+Shmem:           4329200 kB
+-- qemu processes: running / defunct
+7 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=8 2026-12-03T10:41:12-08:00
+-- /dev/shm
+tmpfs              21876  5791     16086  27% /dev/shm
+MemAvailable:   23563388 kB
+Shmem:           6056992 kB
+-- qemu processes: running / defunct
+10 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=10 2026-12-03T10:42:36-08:00
+-- /dev/shm
+tmpfs              21876  6962     14914  32% /dev/shm
+MemAvailable:   22316320 kB
+Shmem:           7257724 kB
+-- qemu processes: running / defunct
+12 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=12 2026-12-03T10:43:54-08:00
+-- /dev/shm
+tmpfs              21876  7585     14292  35% /dev/shm
+MemAvailable:   21669004 kB
+Shmem:           7895500 kB
+-- qemu processes: running / defunct
+13 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=14 2026-12-03T10:45:13-08:00
+-- /dev/shm
+tmpfs              21876  8766     13111  41% /dev/shm
+MemAvailable:   20382792 kB
+Shmem:           9104996 kB
+-- qemu processes: running / defunct
+15 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=16 2026-12-03T10:46:37-08:00
+-- /dev/shm
+tmpfs              21876 10451     11426  48% /dev/shm
+MemAvailable:   18589828 kB
+Shmem:          10831340 kB
+-- qemu processes: running / defunct
+18 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=18 2026-12-03T10:47:55-08:00
+-- /dev/shm
+tmpfs              21876 11628     10249  54% /dev/shm
+MemAvailable:   17302112 kB
+Shmem:          12036952 kB
+-- qemu processes: running / defunct
+20 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=20 2026-12-03T10:49:19-08:00
+-- /dev/shm
+tmpfs              21876 12269      9608  57% /dev/shm
+MemAvailable:   16627676 kB
+Shmem:          12693584 kB
+-- qemu processes: running / defunct
+21 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=22 2026-12-03T10:50:43-08:00
+-- /dev/shm
+tmpfs              21876 13450      8426  62% /dev/shm
+MemAvailable:   15353284 kB
+Shmem:          13903920 kB
+-- qemu processes: running / defunct
+23 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=24 2026-12-03T10:52:02-08:00
+-- /dev/shm
+tmpfs              21876 14629      7247  67% /dev/shm
+MemAvailable:   14060320 kB
+Shmem:          15111384 kB
+-- qemu processes: running / defunct
+25 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=26 2026-12-03T10:53:30-08:00
+-- /dev/shm
+tmpfs              21876 15809      6068  73% /dev/shm
+MemAvailable:   12837312 kB
+Shmem:          16319208 kB
+-- qemu processes: running / defunct
+27 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=28 2026-12-03T10:54:49-08:00
+-- /dev/shm
+tmpfs              21876 16986      4890  78% /dev/shm
+MemAvailable:   11557932 kB
+Shmem:          17525580 kB
+-- qemu processes: running / defunct
+29 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=30 2026-12-03T10:56:18-08:00
+-- /dev/shm
+tmpfs              21876 18169      3708  84% /dev/shm
+MemAvailable:   10305616 kB
+Shmem:          18737096 kB
+-- qemu processes: running / defunct
+31 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=32 2026-12-03T10:57:41-08:00
+-- /dev/shm
+tmpfs              21876 19342      2535  89% /dev/shm
+MemAvailable:    9012000 kB
+Shmem:          19938392 kB
+-- qemu processes: running / defunct
+33 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=34 2026-12-03T10:59:10-08:00
+-- /dev/shm
+tmpfs              21876 20532      1345  94% /dev/shm
+MemAvailable:    7748764 kB
+Shmem:          21157720 kB
+-- qemu processes: running / defunct
+35 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=36 2026-12-03T11:00:39-08:00
+-- /dev/shm
+tmpfs              21876 21714       163 100% /dev/shm
+MemAvailable:    6463308 kB
+Shmem:          22368544 kB
+-- qemu processes: running / defunct
+37 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=38 2026-12-03T11:06:44-08:00
+-- /dev/shm
+tmpfs              21876 21876         0 100% /dev/shm
+MemAvailable:    6216812 kB
+Shmem:          22535688 kB
+-- qemu processes: running / defunct
+37 running, 2 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+Dec 03 11:04:47 lab-node9 pelagos-cri[1274]: [2026-12-03T19:04:47Z WARN  pelagos_cri::shimrt] sandbox 5a812ab9c25e6594ef3515935d034ce5839e5854efda4d420a674ac42eb7f666: sandbox task exited (status 255) without a stop request; treating the pod as lost
+Dec 03 11:04:47 lab-node9 pelagos-cri[1274]: [2026-12-03T19:04:47Z WARN  pelagos_cri::shimrt] sandbox 5a812ab9c25e6594ef3515935d034ce5839e5854efda4d420a674ac42eb7f666: killed 1 leftover VM process(es) of the lost shim
+Dec 03 11:04:55 lab-node9 pelagos-cri[1274]: [2026-12-03T19:04:55Z WARN  pelagos_cri::shimrt] sandbox ebc8e4fc2ebbcaec9e924a8be535b56fe43266bd80291007395e22ba741cb5d8: sandbox task exited (status 255) without a stop request; treating the pod as lost
+Dec 03 11:04:55 lab-node9 pelagos-cri[1274]: [2026-12-03T19:04:55Z WARN  pelagos_cri::shimrt] sandbox ebc8e4fc2ebbcaec9e924a8be535b56fe43266bd80291007395e22ba741cb5d8: killed 2 leftover VM process(es) of the lost shim
+-- kata/shim logs mentioning bus, enospc, signal (last 25)

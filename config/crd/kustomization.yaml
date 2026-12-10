@@ -1,0 +1,27 @@
+# This kustomization.yaml is not intended to be run by itself,
+# since it depends on service name and namespace that are out of this kustomize package.
+# It should be run by config/default
+resources:
+- bases/arcology.skeptomai.com_virtualizedcontrolplanes.yaml
+- bases/arcology.skeptomai.com_virtualizedcontrolplanedatastores.yaml
+# +kubebuilder:scaffold:crdkustomizeresource
+
+patches:
+# CAPI contract: the control plane CRD carries the contract label, mapping the Cluster API contract
+# version to the CRD version, so Cluster API controllers can read it.
+- target:
+    kind: CustomResourceDefinition
+    name: virtualizedcontrolplanes.arcology.skeptomai.com
+  patch: |-
+    - op: add
+      path: /metadata/labels
+      value:
+        cluster.x-k8s.io/v1beta2: v1alpha1
+# [WEBHOOK] To enable webhook, uncomment all the sections with [WEBHOOK] prefix.
+# patches here are for enabling the conversion webhook for each CRD
+# +kubebuilder:scaffold:crdkustomizewebhookpatch
+
+# [WEBHOOK] To enable webhook, uncomment the following section
+# the following config is for teaching kustomize how to do kustomization for CRDs.
+#configurations:
+#- kustomizeconfig.yaml

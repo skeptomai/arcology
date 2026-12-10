@@ -1,0 +1,86 @@
+# Builds the manager image on the lab cluster with Pelagos and pushes it to the local registry.
+# Never Docker. Pattern: experiments/33-custom-controller-kube-rs/build-job.yaml in k3s-experiments.
+#
+# Applied by hack/image/build.sh, which substitutes IMG, REF and JOB:
+#   IMG         full image reference, for example 192.0.2.2:5004/arcology/manager:abc1234
+#   DOCKERFILE  the Dockerfile to build, relative to the repository (default Dockerfile)
+#   BUILD_ARGS  extra build arguments on one line, for example '--build-arg K8S_VERSION=v1.35.5' (default empty)
+#   REF  the commit to build (it must be on forgejo/main)
+#   JOB  the Job name
+#
+# The repository is private, so the init container clones it with a read-only deploy key
+# (secret/arcology-build-deploy-key, created by hack/image/setup-deploy-key.sh).
+# The pod uses the host network, as the registry and the Forgejo SSH port are on the LAN.
+# Pinned to lab-node4 so the Pelagos hostPath mounts are consistent.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${JOB}
+  namespace: arcology-build
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      hostNetwork: true
+      nodeSelector:
+        kubernetes.io/hostname: lab-node4
+      volumes:
+        - name: workspace
+          emptyDir: {}
+        - name: deploy-key
+          secret:
+            secretName: arcology-build-deploy-key
+            defaultMode: 0400
+        - name: pelagos-bin
+          hostPath:
+            path: /usr/local/bin/pelagos
+            type: File
+        - name: pelagos-store
+          hostPath:
+            path: /var/lib/pelagos
+            type: Directory
+      initContainers:
+        - name: clone
+          image: alpine/git:latest
+          env:
+            - name: GIT_SSH_COMMAND
+              value: ssh -i /ssh/id_ed25519 -o UserKnownHostsFile=/ssh/known_hosts -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              git clone ssh://git@192.0.2.2:2222/skeptomai/arcology.git /workspace/repo
+              cd /workspace/repo
+              git checkout --quiet ${REF}
+              echo "checked out $(git rev-parse --short HEAD)"
+          volumeMounts:
+            - {name: workspace, mountPath: /workspace}
+            - {name: deploy-key, mountPath: /ssh, readOnly: true}
+      containers:
+        - name: build-and-push
+          image: ubuntu:24.04
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eux
+              apt-get update -qq && apt-get install -y -qq ca-certificates
+              /pelagos build \
+                --file /workspace/repo/${DOCKERFILE} \
+                --build-arg BASE_IMAGE=192.0.2.2:5000/library/golang:1.26-bookworm \
+                --build-arg DEBIAN_IMAGE=192.0.2.2:5000/library/debian:bookworm-slim \
+                --tag ${IMG} ${BUILD_ARGS} \
+                --network host \
+                /workspace/repo
+              /pelagos image push --insecure ${IMG}
+              echo "pushed: ${IMG}"
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - {name: workspace, mountPath: /workspace}
+            - {name: pelagos-bin, mountPath: /pelagos}
+            - {name: pelagos-store, mountPath: /var/lib/pelagos}
+          resources:
+            requests: {cpu: "2", memory: 2Gi}
+            limits: {cpu: "4", memory: 6Gi}

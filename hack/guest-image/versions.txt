@@ -1,0 +1,10 @@
+# Pinned SHA-256 of the Kubernetes server binaries (linux/amd64) used in guest images. Format: version component sha256. Source: https://dl.k8s.io/release/<version>/bin/linux/amd64/<component>.sha256
+v1.34.1 kube-apiserver a170577ea20f8c37a522114a259c36ec4ed397482d8f282c265248dedf2216c3
+v1.34.1 kube-controller-manager 91b7aa8c599f93515f347d3ee7fb12229a40db0ca02da3e7c5dc96fbca3ad2f3
+v1.34.1 kube-scheduler 460f5bc48ef176c82fea3592f66ba71ae5bda376f93d86f7fe44fc4759ac577b
+v1.34.3 kube-apiserver 3f676e71f2c933bc7cabb771f7c8d1c07803fcf1475affc9844587d780baee24
+v1.34.3 kube-controller-manager 17fcb41d1dd2217b104d3069aeec173475a2cf06c26e69582ea3971093114df8
+v1.34.3 kube-scheduler 0432f37ce0e55367dc291f6da8d5a81d0d8cdb0047d20dfefb8d795911852acd
+v1.35.5 kube-apiserver 398d04b5cb66c370c3ec374de98620c7f576c2c77cf8e8122058cdf534ea5cdc
+v1.35.5 kube-controller-manager 79a88675ee047551e14654e3798dff7bc89f7b32aa23ab1dcd4f12c5cbf70544
+v1.35.5 kube-scheduler ca260dcd40a1622bca4ecdf14c187302430a511c9b7f6418bd41b84a1a2dd5a1

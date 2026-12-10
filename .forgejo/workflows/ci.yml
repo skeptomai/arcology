@@ -1,0 +1,37 @@
+# CI for Arcology, run by the Forgejo runner on lab-host (deploy/ci/).
+#
+# Plain `run` steps only: no third-party actions, so the runner image needs no Node. The runner
+# executes jobs in "host" mode inside its own container, which has Go, make and git.
+# The repository is private, so the job clones it with the per-job token Forgejo provides.
+#
+# FORGEJO_INTERNAL_URL is set in the runner's environment: how the runner container reaches Forgejo.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: self-hosted
+    timeout-minutes: 45
+    env:
+      # Persistent caches on the runner: Go modules, the build cache and the downloaded tools
+      # (controller-gen, the custom linter, envtest binaries).
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" \
+            clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+          git -C src log -1 --oneline
+
+      - name: Lint and test (make ci)
+        run: make -C src ci

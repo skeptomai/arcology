@@ -1,0 +1,11 @@
+2026-12-08T14:01:54+00:00 start backend=Plain run=1 image=192.0.2.2:5004/arcology/manager:1984b8d commit=1984b8d
+2026-12-08T14:01:54+00:00 preflight
+2026-12-08T14:01:55+00:00 fresh controller: delete and redeploy the manager (192.0.2.2:5004/arcology/manager:1984b8d)
+2026-12-08T14:06:05+00:00 fail backend=Plain run=1 (manager did not become ready)
+2026-12-08T16:05:18+00:00 start backend=Plain run=1 image=192.0.2.2:5004/arcology/manager:1984b8d commit=1984b8d
+2026-12-08T16:05:18+00:00 preflight
+2026-12-08T16:05:19+00:00 fresh controller: delete and redeploy the manager (192.0.2.2:5004/arcology/manager:1984b8d)
+2026-12-08T16:05:40+00:00 leak check
+2026-12-08T16:05:41+00:00 A13 environment (hack/envs/capi/ensure.sh)
+2026-12-08T16:07:48+00:00 acceptance: make acceptance BACKEND=Plain RUN=1
+2026-12-08T17:11:25+00:00 pass backend=Plain run=1 (15 criteria passed; report in acceptance/)

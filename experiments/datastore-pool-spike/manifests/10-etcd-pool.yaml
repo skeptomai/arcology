@@ -1,0 +1,111 @@
+# Shared etcd pool for the spike: three members, mutual TLS, pinned to the workers
+# (lab-node7-lab-node9, which are nearly idle) so it cannot disturb the control-plane nodes.
+# Metrics port 2381 is plain HTTP so probes need no client certificate.
+# --quota-backend-bytes is etcd's default 2 GiB. (It was 64 MiB for the quota test, step 4a.)
+apiVersion: v1
+kind: Service
+metadata:
+  name: etcd-pool
+  namespace: spike-dspool
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: etcd-pool
+  ports:
+    - {name: client, port: 2379}
+    - {name: peer, port: 2380}
+    - {name: metrics, port: 2381}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: etcd
+  namespace: spike-dspool
+spec:
+  serviceName: etcd-pool
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: etcd-pool
+  template:
+    metadata:
+      labels:
+        app: etcd-pool
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [lab-node7, lab-node8, lab-node9]
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: etcd-pool
+              topologyKey: kubernetes.io/hostname
+      containers:
+        - name: etcd
+          image: quay.io/coreos/etcd:v3.6.17
+          command: ["/usr/local/bin/etcd"]
+          args:
+            - --name=$(POD_NAME)
+            - --data-dir=/var/lib/etcd/data
+            - --listen-client-urls=https://0.0.0.0:2379
+            - --advertise-client-urls=https://$(POD_NAME).etcd-pool.spike-dspool.svc:2379
+            - --listen-peer-urls=https://0.0.0.0:2380
+            - --initial-advertise-peer-urls=https://$(POD_NAME).etcd-pool.spike-dspool.svc:2380
+            - --initial-cluster=etcd-0=https://etcd-0.etcd-pool.spike-dspool.svc:2380,etcd-1=https://etcd-1.etcd-pool.spike-dspool.svc:2380,etcd-2=https://etcd-2.etcd-pool.spike-dspool.svc:2380
+            - --initial-cluster-state=new
+            - --initial-cluster-token=spike-dspool
+            - --listen-metrics-urls=http://0.0.0.0:2381
+            - --client-cert-auth=true
+            - --trusted-ca-file=/certs/ca.crt
+            - --cert-file=/certs/server.crt
+            - --key-file=/certs/server.key
+            - --peer-client-cert-auth=true
+            - --peer-trusted-ca-file=/certs/ca.crt
+            - --peer-cert-file=/certs/server.crt
+            - --peer-key-file=/certs/server.key
+            - --quota-backend-bytes=2147483648
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          ports:
+            - {name: client, containerPort: 2379}
+            - {name: peer, containerPort: 2380}
+            - {name: metrics, containerPort: 2381}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 2381}
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /livez, port: 2381}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 2Gi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/etcd}
+            - {name: certs, mountPath: /certs, readOnly: true}
+      volumes:
+        - name: certs
+          secret:
+            secretName: etcd-pool-certs
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 5Gi

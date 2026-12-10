@@ -1,0 +1,126 @@
+# promtool unit tests for arcology.rules.yaml. Each alert has one case that fires and one that stays quiet.
+rule_files: [arcology.rules.yaml]
+evaluation_interval: 1m
+tests:
+- interval: 1m
+  name: stalled for 15 minutes fires, a shorter stall does not
+  input_series:
+  - {series: 'arcology_control_plane_stalled{namespace="a",name="long"}', values: '1+0x30'}
+  - {series: 'arcology_control_plane_stalled{namespace="a",name="short"}', values: '1x5 0x25'}
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: ArcologyControlPlaneStalled
+    exp_alerts:
+    - exp_labels: {severity: warning, namespace: a, name: long}
+      exp_annotations:
+        summary: "a/long has been Stalled for 15 minutes (it needs an operator)"
+        runbook: docs/runbooks/control-plane-stalled.md
+
+- interval: 1m
+  name: certificate expiry inside seven days fires
+  input_series:
+  - {series: 'arcology_control_plane_earliest_certificate_expiry_timestamp_seconds{namespace="a",name="soon"}', values: '432000x30'}
+  - {series: 'arcology_control_plane_earliest_certificate_expiry_timestamp_seconds{namespace="a",name="fine"}', values: '99999999999x30'}
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: ArcologyCertificateExpirySoon
+    exp_alerts:
+    - exp_labels: {severity: critical, namespace: a, name: soon}
+      exp_annotations:
+        summary: "a/soon has a certificate that expires in under 7 days; rotation should have happened already"
+        runbook: docs/runbooks/certificate-expiry.md
+
+- interval: 1m
+  name: pool size over 80 percent fires, 50 percent does not
+  input_series:
+  - {series: 'arcology_datastore_pool_size_bytes{pool="full"}', values: '85x30'}
+  - {series: 'arcology_datastore_pool_size_limit_bytes{pool="full"}', values: '100x30'}
+  - {series: 'arcology_datastore_pool_size_bytes{pool="ok"}', values: '50x30'}
+  - {series: 'arcology_datastore_pool_size_limit_bytes{pool="ok"}', values: '100x30'}
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: ArcologyPoolNearSizeLimit
+    exp_alerts:
+    - exp_labels: {severity: warning, pool: full}
+      exp_annotations:
+        summary: "Datastore pool full is over 80% of its size limit"
+        runbook: docs/runbooks/datastore-quota.md
+
+- interval: 1m
+  name: pool with nine of ten tenant slots used fires
+  input_series:
+  - {series: 'arcology_datastore_pool_tenants{pool="busy"}', values: '9x30'}
+  - {series: 'arcology_datastore_pool_max_tenants{pool="busy"}', values: '10x30'}
+  - {series: 'arcology_datastore_pool_tenants{pool="idle"}', values: '2x30'}
+  - {series: 'arcology_datastore_pool_max_tenants{pool="idle"}', values: '10x30'}
+  alert_rule_test:
+  - eval_time: 15m
+    alertname: ArcologyPoolNearMaxTenants
+    exp_alerts:
+    - exp_labels: {severity: warning, pool: busy}
+      exp_annotations:
+        summary: "Datastore pool busy has 90% or more of its tenant slots in use"
+        runbook: docs/runbooks/pool-capacity.md
+
+- interval: 1m
+  name: slow time to available fires
+  input_series:
+  - {series: 'arcology_control_plane_time_to_available_seconds{namespace="a",name="slow"}', values: '700x30'}
+  - {series: 'arcology_control_plane_time_to_available_seconds{namespace="a",name="quick"}', values: '40x30'}
+  alert_rule_test:
+  - eval_time: 10m
+    alertname: ArcologyTimeToAvailableHigh
+    exp_alerts:
+    - exp_labels: {severity: warning, namespace: a, name: slow}
+      exp_annotations:
+        summary: "a/slow took more than 10 minutes to become Available"
+        runbook: docs/runbooks/slow-to-available.md
+
+- interval: 1m
+  name: no leader target for two minutes fires
+  input_series:
+  - {series: 'up{job="arcology_controller",instance="lab-host"}', values: '0x10'}
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: ArcologyNoLeader
+    exp_alerts:
+    - exp_labels: {severity: critical}
+      exp_annotations:
+        summary: "No Arcology controller leader answers metrics scrapes (no replica holds the lease, or the leader label or Service is broken); reconciliation is stopped (running control planes keep serving)"
+        runbook: docs/runbooks/controller-down.md
+- interval: 1m
+  name: a leader that answers keeps NoLeader quiet
+  input_series:
+  - {series: 'up{job="arcology_controller",instance="lab-host"}', values: '1x10'}
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: ArcologyNoLeader
+    exp_alerts: []
+
+- interval: 1m
+  name: sustained reconcile errors fire
+  input_series:
+  - {series: 'controller_runtime_reconcile_errors_total{job="arcology_controller",controller="virtualizedcontrolplane"}', values: '0+12x30'}
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: ArcologyReconcileErrors
+    exp_alerts:
+    - exp_labels: {severity: warning, controller: virtualizedcontrolplane}
+      exp_annotations:
+        summary: "Controller virtualizedcontrolplane has been failing reconciles for 10 minutes"
+        runbook: docs/runbooks/controller-down.md
+
+- interval: 1m
+  name: slow pool maintenance fires
+  input_series:
+  - {series: 'arcology_datastore_pool_maintenance_duration_seconds_bucket{pool="p",operation="compact",le="16.384"}', values: '0+0x100'}
+  - {series: 'arcology_datastore_pool_maintenance_duration_seconds_bucket{pool="p",operation="compact",le="65.536"}', values: '0+1x100'}
+  - {series: 'arcology_datastore_pool_maintenance_duration_seconds_bucket{pool="p",operation="compact",le="+Inf"}', values: '0+1x100'}
+  alert_rule_test:
+  - eval_time: 90m
+    alertname: ArcologyPoolMaintenanceSlow
+    exp_alerts:
+    - exp_labels: {severity: warning, pool: p}
+      exp_annotations:
+        summary: "Compaction or defragmentation on pool p takes over a minute (95th percentile)"
+        runbook: docs/runbooks/datastore-quota.md

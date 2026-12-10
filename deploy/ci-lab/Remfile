@@ -1,0 +1,45 @@
+# Image for the lab-suite runner (staged, not installed; see README.md). It is the CI runner image plus what the lab suites call:
+# kubectl, sonobuoy, clusterctl (A13), promtool (A15), an ssh client, python3 and jq. Built on lab-host with `pelagos build`. Every download is pinned to a SHA-256.
+FROM 192.0.2.2:5000/library/golang:1.26-bookworm
+
+ARG RUNNER_VERSION=13.2.2
+ARG RUNNER_SHA256=6b077ccadc22036ba049cea39b09cfbdc5e5ad6000a38f90c83a19e4fb815543
+ARG KUBECTL_VERSION=v1.35.5
+ARG KUBECTL_SHA256=90f75ea6ecc9ea5633262e1c0b83a40560003b30fc94a04cb099404fcef0c224
+ARG SONOBUOY_VERSION=0.57.5
+ARG SONOBUOY_SHA256=7c5c2250e5103c98f4dad2bcab86baf954e319c57c419c113f28f5060e62f129
+# clusterctl: the version M9 validated A13 against. The project publishes no checksum file; this value was computed from the download
+# and matched GitHub's own asset digest (sha256:c7301a85...) on 2026-12-04.
+ARG CLUSTERCTL_VERSION=v1.14.4
+ARG CLUSTERCTL_SHA256=c7301a8515ed329562b06c958463051dd55d9649fac591393f5df54a868fa79b
+# promtool: same release as the prom/prometheus image on lab-host (3.5.4); the checksum is from the release's sha256sums.txt.
+ARG PROMETHEUS_VERSION=3.5.4
+ARG PROMETHEUS_SHA256=be64e1cf657e6e7d132aca022f6135abedd660db053952e3f69e8affa3b9cc9e
+
+RUN apt-get update && apt-get install -y --no-install-recommends openssh-client openssl python3 jq zstd procps gettext-base \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL -o /usr/local/bin/forgejo-runner \
+      "https://code.forgejo.org/forgejo/runner/releases/download/v${RUNNER_VERSION}/forgejo-runner-${RUNNER_VERSION}-linux-amd64" \
+    && echo "${RUNNER_SHA256}  /usr/local/bin/forgejo-runner" | sha256sum -c - \
+    && chmod +x /usr/local/bin/forgejo-runner
+
+RUN curl -fsSL -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" \
+    && echo "${KUBECTL_SHA256}  /usr/local/bin/kubectl" | sha256sum -c - \
+    && chmod +x /usr/local/bin/kubectl
+
+RUN curl -fsSL -o /tmp/sonobuoy.tgz "https://github.com/vmware-tanzu/sonobuoy/releases/download/v${SONOBUOY_VERSION}/sonobuoy_${SONOBUOY_VERSION}_linux_amd64.tar.gz" \
+    && echo "${SONOBUOY_SHA256}  /tmp/sonobuoy.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/sonobuoy.tgz -C /usr/local/bin sonobuoy && rm /tmp/sonobuoy.tgz \
+    && mkdir -p /data /cache
+
+RUN curl -fsSL -o /usr/local/bin/clusterctl "https://github.com/kubernetes-sigs/cluster-api/releases/download/${CLUSTERCTL_VERSION}/clusterctl-linux-amd64" \
+    && echo "${CLUSTERCTL_SHA256}  /usr/local/bin/clusterctl" | sha256sum -c - \
+    && chmod +x /usr/local/bin/clusterctl
+
+RUN curl -fsSL -o /tmp/prom.tgz "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz" \
+    && echo "${PROMETHEUS_SHA256}  /tmp/prom.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/prom.tgz -C /tmp --strip-components=1 "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool" \
+    && mv /tmp/promtool /usr/local/bin/promtool && rm /tmp/prom.tgz
+
+WORKDIR /data

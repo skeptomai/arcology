@@ -1,0 +1,22 @@
+# The lab's deployment: config/default plus the lab's backup store (lab-host) only.
+# The Secret arcology-backup-store (key token) lives in arcology-system and is created by hand. OpenBao is a separate overlay (config/lab-openbao).
+# Use: make deploy-lab IMG=...
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../default
+patches:
+- target: {kind: Deployment, name: arcology-controller-manager}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --backup-store-url=http://192.0.2.2:8480
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --backup-store-token-file=/etc/arcology/backup/token
+    - op: add
+      path: /spec/template/spec/containers/0/volumeMounts/-
+      value: {name: backup-store, mountPath: /etc/arcology/backup, readOnly: true}
+    - op: add
+      path: /spec/template/spec/volumes/-
+      value: {name: backup-store, secret: {secretName: arcology-backup-store}}

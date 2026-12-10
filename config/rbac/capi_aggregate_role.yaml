@@ -1,0 +1,12 @@
+# CAPI contract: Cluster API's manager reads and patches control plane objects (owner references, labels,
+# the contract label on templates). Its ClusterRole aggregates every ClusterRole carrying this label.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: capi-aggregate-virtualizedcontrolplanes
+  labels:
+    cluster.x-k8s.io/aggregate-to-manager: "true"
+rules:
+- apiGroups: ["arcology.skeptomai.com"]
+  resources: ["virtualizedcontrolplanes", "virtualizedcontrolplanes/status", "virtualizedcontrolplanes/scale"]
+  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]

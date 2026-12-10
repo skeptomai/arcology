@@ -1,0 +1,23 @@
+[Unit]
+Description=Arcology CI Forgejo runner (pelagos compose)
+After=network-online.target forgejo.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/lab-storage/opt/arcology-ci
+
+ExecStart=/usr/bin/pelagos compose up --foreground \
+    -f /srv/lab-storage/opt/arcology-ci/compose-arcology-runner.reml \
+    -p arcology-ci
+
+ExecStop=/usr/bin/pelagos compose down \
+    -f /srv/lab-storage/opt/arcology-ci/compose-arcology-runner.reml \
+    -p arcology-ci
+
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

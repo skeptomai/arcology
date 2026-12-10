@@ -1,0 +1,64 @@
+# Game day (A15 evidence) on the lab runner: runs hack/lab/gameday.sh from lab-host so nothing depends on a developer machine staying on.
+# STAGED like the other lab workflows: manual dispatch only, taken only by the lab runner (label "lab", deploy/ci-lab/). The decision of
+# 2026-12-04 is to run it once per gate, not per run (see docs/acceptance/README.md).
+#
+# The script scales the controller to zero and puts cs-plain on an unsupported version on purpose. The last step always restores both,
+# so a cancelled or failed run does not leave the lab broken. Results are kept on the runner under /data/results/gameday-<time>-<commit>.
+name: gameday
+
+on:
+  workflow_dispatch:
+    inputs:
+      hold:
+        description: "Seconds the controller stays gone in injection 2"
+        default: "300"
+        type: string
+
+concurrency:
+  group: lab
+  cancel-in-progress: false
+
+jobs:
+  gameday:
+    runs-on: lab
+    timeout-minutes: 120
+    env:
+      GOPATH: /cache/go
+      GOCACHE: /cache/gocache
+      LOCALBIN: /cache/arcology-bin
+      PROM_URL: http://192.0.2.2:9090
+    steps:
+      - name: Check out
+        run: |
+          set -eu
+          auth="$(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)"
+          rm -rf src
+          git -c http.extraHeader="Authorization: Basic ${auth}" clone --quiet "${FORGEJO_INTERNAL_URL}/${{ github.repository }}.git" src
+          git -C src checkout --quiet '${{ github.sha }}'
+          git -C src log -1 --oneline
+
+      - name: Preflight, and remember what to restore
+        run: |
+          set -eu
+          src/hack/lab/preflight.sh
+          kubectl -n arcology-coldstart get vcp cs-plain -o jsonpath='{.spec.version}' > cs-plain-version
+          kubectl -n arcology-system get deploy arcology-controller-manager -o jsonpath='{.spec.replicas}' > manager-replicas
+          echo "cs-plain $(cat cs-plain-version), controller replicas $(cat manager-replicas)"
+          curl -fsS -m 10 "$PROM_URL/-/ready"
+
+      - name: Run the game day
+        run: |
+          set -eu
+          cd src/hack/lab
+          HOLD="${{ inputs.hold }}" ./gameday.sh
+
+      - name: Restore the lab and keep the results on the runner
+        if: ${{ always() }}
+        run: |
+          set -u
+          kubectl -n arcology-system scale deploy arcology-controller-manager --replicas="$(cat manager-replicas 2>/dev/null || echo 2)" || true
+          [ -s cs-plain-version ] && kubectl -n arcology-coldstart patch vcp cs-plain --type merge -p "{\"spec\":{\"version\":\"$(cat cs-plain-version)\"}}" || true
+          kubectl -n arcology-system rollout status deploy/arcology-controller-manager --timeout=180s || true
+          d="/data/results/gameday-$(date +%Y%m%d-%H%M%S)-${{ github.sha }}"
+          mkdir -p "$d"; cp -r src/hack/lab/results/. "$d/" || true
+          echo "results kept at $d on the runner"

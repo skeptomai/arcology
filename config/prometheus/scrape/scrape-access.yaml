@@ -1,0 +1,20 @@
+# Read access to the manager's /metrics for an external Prometheus (the lab's, on lab-host). Not part of `make deploy`: apply by hand with
+#   kubectl apply -f config/prometheus/scrape/scrape-access.yaml
+# and copy the token to the Prometheus host (see docs/runbooks/monitoring.md). The token only grants GET /metrics (ClusterRole arcology-metrics-reader).
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: arcology-prometheus, namespace: arcology-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: arcology-prometheus-metrics-reader}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: arcology-metrics-reader}
+subjects: [{kind: ServiceAccount, name: arcology-prometheus, namespace: arcology-system}]
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: arcology-prometheus-token
+  namespace: arcology-system
+  annotations: {kubernetes.io/service-account.name: arcology-prometheus}
+type: kubernetes.io/service-account-token

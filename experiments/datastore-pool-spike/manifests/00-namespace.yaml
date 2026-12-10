@@ -1,0 +1,9 @@
+# Throwaway namespace for the datastore pool spike (issues #26-#28, epic #22).
+# No NetworkPolicy here on purpose, so the Cilium kubelet-probe quirk (docs/cilium.md)
+# does not apply. Everything is removed by `kubectl delete ns spike-dspool`.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spike-dspool
+  labels:
+    purpose: datastore-pool-spike

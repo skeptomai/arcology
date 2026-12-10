@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Runs in the E4 worker guest (a KubeVirt VM on the lab): container runtime, kubelet, then kubeadm join with the tenant's M7 token.
+# Placeholders are filled in by hack/lab/worker.sh. Progress goes to the serial console as "W:" lines.
+set -uo pipefail
+con() { echo "W: $*" > /dev/ttyS0; }
+die() { con "FATAL $*"; exit 1; }
+export DEBIAN_FRONTEND=noninteractive
+con step=disk
+# the image's root disk is about 2.4 GB, far too small for container images: keep containerd and kubelet state on a data disk
+dev=$(ls /dev/disk/by-id/*DATA* 2>/dev/null | head -1); [ -n "$dev" ] || die "no data disk"
+mkfs.ext4 -q "$dev" && mkdir -p /data && mount "$dev" /data || die "data disk"
+mkdir -p /data/containerd /data/kubelet /var/lib/containerd /var/lib/kubelet
+mount --bind /data/containerd /var/lib/containerd && mount --bind /data/kubelet /var/lib/kubelet || die "bind mounts"
+con step=prep
+modprobe overlay; modprobe br_netfilter
+printf 'net.bridge.bridge-nf-call-iptables=1\nnet.bridge.bridge-nf-call-ip6tables=1\nnet.ipv4.ip_forward=1\n' > /etc/sysctl.d/k8s.conf; sysctl --system >/dev/null
+swapoff -a
+echo "@APISERVER_IP@ @APISERVER_HOST@" >> /etc/hosts
+con step=apt
+apt-get update -qq && apt-get install -y -qq apt-transport-https ca-certificates curl gpg containerd conntrack socat ebtables ethtool >/dev/null || die apt
+mkdir -p /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v@MINOR@/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/k8s.gpg || die key
+echo "deb [signed-by=/etc/apt/keyrings/k8s.gpg] https://pkgs.k8s.io/core:/stable:/v@MINOR@/deb/ /" > /etc/apt/sources.list.d/k8s.list
+apt-get update -qq
+PKG=$(apt-cache madison kubelet | awk '{print $3}' | grep "^@VERSION_NOV@-" | head -1); [ -n "$PKG" ] || die "no kubelet package for @VERSION_NOV@ ($(apt-cache madison kubelet | awk '{print $3}' | head -3 | tr '\n' ' '))"
+apt-get install -y -qq kubelet="$PKG" kubeadm="$PKG" kubernetes-cni >/dev/null || die kubelet
+con "step=runtime kubelet=$PKG"
+mkdir -p /etc/containerd && containerd config default | sed 's/SystemdCgroup = false/SystemdCgroup = true/' > /etc/containerd/config.toml
+systemctl restart containerd && systemctl enable --now kubelet >/dev/null 2>&1
+con step=join
+kubeadm join @APISERVER_HOST@:6443 --token @TOKEN@ --discovery-token-ca-cert-hash @CAHASH@ --node-name @NODE@ > /var/log/kubeadm-join.log 2>&1 \
+  || die "join: $(tail -c 700 /var/log/kubeadm-join.log | tr '\n' ' ')"
+con JOINED

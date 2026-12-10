@@ -1,0 +1,9 @@
+# A shared etcd pool that up to ten control planes may bind to.
+# A dedicated pool is the same kind with maxTenants: 1.
+apiVersion: arcology.skeptomai.com/v1alpha1
+kind: VirtualizedControlPlaneDataStore
+metadata:
+  name: pool-a
+spec:
+  type: Etcd
+  maxTenants: 10

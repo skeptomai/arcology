@@ -1,0 +1,307 @@
+{
+  "Version": "v1.37.0",
+  "Replicas": 1,
+  "Components": [
+    {
+      "Name": "kube-apiserver",
+      "Image": "registry.k8s.io/kube-apiserver:v1.37.0",
+      "Command": [
+        "kube-apiserver"
+      ],
+      "Args": [
+        "--allow-privileged=true",
+        "--api-audiences=https://kubernetes.default.svc.cluster.local",
+        "--authorization-mode=Node,RBAC",
+        "--bind-address=0.0.0.0",
+        "--client-ca-file=/etc/kubernetes/pki/ca/tls.crt",
+        "--enable-admission-plugins=NodeRestriction",
+        "--enable-bootstrap-token-auth=true",
+        "--etcd-cafile=/etc/kubernetes/pki/datastore/ca.crt",
+        "--etcd-certfile=/etc/kubernetes/pki/datastore/tls.crt",
+        "--etcd-compaction-interval=0s",
+        "--etcd-keyfile=/etc/kubernetes/pki/datastore/tls.key",
+        "--etcd-prefix=/tenants/tenants/tenant-a",
+        "--etcd-servers=https://etcd-0:2379,https://etcd-1:2379,https://etcd-2:2379",
+        "--kubelet-client-certificate=/etc/kubernetes/pki/kubelet-client/tls.crt",
+        "--kubelet-client-key=/etc/kubernetes/pki/kubelet-client/tls.key",
+        "--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname",
+        "--proxy-client-cert-file=/etc/kubernetes/pki/front-proxy-client/tls.crt",
+        "--proxy-client-key-file=/etc/kubernetes/pki/front-proxy-client/tls.key",
+        "--requestheader-allowed-names=front-proxy-client",
+        "--requestheader-client-ca-file=/etc/kubernetes/pki/proxy/tls.crt",
+        "--requestheader-extra-headers-prefix=X-Remote-Extra-",
+        "--requestheader-group-headers=X-Remote-Group",
+        "--requestheader-username-headers=X-Remote-User",
+        "--secure-port=6443",
+        "--service-account-issuer=https://kubernetes.default.svc.cluster.local",
+        "--service-account-key-file=/etc/kubernetes/pki/sa/tls.crt",
+        "--service-account-signing-key-file=/etc/kubernetes/pki/sa/tls.key",
+        "--service-cluster-ip-range=10.96.0.0/12",
+        "--shutdown-delay-duration=10s",
+        "--tls-cert-file=/etc/kubernetes/pki/apiserver/tls.crt",
+        "--tls-private-key-file=/etc/kubernetes/pki/apiserver/tls.key"
+      ],
+      "Env": null,
+      "Ports": [
+        {
+          "Name": "https",
+          "Port": 6443
+        }
+      ],
+      "Probes": {
+        "Startup": {
+          "Path": "/livez",
+          "Port": 6443,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 5,
+          "FailureThreshold": 30
+        },
+        "Liveness": {
+          "Path": "/livez",
+          "Port": 6443,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 10,
+          "FailureThreshold": 8
+        },
+        "Readiness": {
+          "Path": "/readyz",
+          "Port": 6443,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 5,
+          "FailureThreshold": 3
+        }
+      },
+      "Mounts": [
+        {
+          "Material": "ca",
+          "Path": "/etc/kubernetes/pki/ca",
+          "Keys": [
+            "tls.crt"
+          ]
+        },
+        {
+          "Material": "proxy",
+          "Path": "/etc/kubernetes/pki/proxy",
+          "Keys": [
+            "tls.crt"
+          ]
+        },
+        {
+          "Material": "sa",
+          "Path": "/etc/kubernetes/pki/sa",
+          "Keys": null
+        },
+        {
+          "Material": "apiserver",
+          "Path": "/etc/kubernetes/pki/apiserver",
+          "Keys": null
+        },
+        {
+          "Material": "kubelet-client",
+          "Path": "/etc/kubernetes/pki/kubelet-client",
+          "Keys": null
+        },
+        {
+          "Material": "front-proxy-client",
+          "Path": "/etc/kubernetes/pki/front-proxy-client",
+          "Keys": null
+        },
+        {
+          "Material": "datastore",
+          "Path": "/etc/kubernetes/pki/datastore",
+          "Keys": null
+        }
+      ],
+      "Resources": {
+        "requests": {
+          "cpu": "100m",
+          "memory": "256Mi"
+        }
+      }
+    },
+    {
+      "Name": "kube-controller-manager",
+      "Image": "registry.k8s.io/kube-controller-manager:v1.37.0",
+      "Command": [
+        "kube-controller-manager"
+      ],
+      "Args": [
+        "--allocate-node-cidrs=true",
+        "--authentication-kubeconfig=/etc/kubernetes/pki/controller-manager-kubeconfig/value",
+        "--authorization-kubeconfig=/etc/kubernetes/pki/controller-manager-kubeconfig/value",
+        "--bind-address=0.0.0.0",
+        "--client-ca-file=/etc/kubernetes/pki/ca/tls.crt",
+        "--cluster-cidr=10.244.0.0/16",
+        "--cluster-name=tenant-a",
+        "--cluster-signing-cert-file=/etc/kubernetes/pki/ca/tls.crt",
+        "--cluster-signing-key-file=/etc/kubernetes/pki/ca/tls.key",
+        "--controllers=*,bootstrapsigner,tokencleaner",
+        "--kubeconfig=/etc/kubernetes/pki/controller-manager-kubeconfig/value",
+        "--leader-elect=true",
+        "--requestheader-client-ca-file=/etc/kubernetes/pki/proxy/tls.crt",
+        "--root-ca-file=/etc/kubernetes/pki/ca/tls.crt",
+        "--service-account-private-key-file=/etc/kubernetes/pki/sa/tls.key",
+        "--service-cluster-ip-range=10.96.0.0/12",
+        "--use-service-account-credentials=true"
+      ],
+      "Env": null,
+      "Ports": [
+        {
+          "Name": "cm-https",
+          "Port": 10257
+        }
+      ],
+      "Probes": {
+        "Startup": {
+          "Path": "/healthz",
+          "Port": 10257,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 5,
+          "FailureThreshold": 30
+        },
+        "Liveness": {
+          "Path": "/healthz",
+          "Port": 10257,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 10,
+          "FailureThreshold": 8
+        },
+        "Readiness": null
+      },
+      "Mounts": [
+        {
+          "Material": "ca",
+          "Path": "/etc/kubernetes/pki/ca",
+          "Keys": null
+        },
+        {
+          "Material": "proxy",
+          "Path": "/etc/kubernetes/pki/proxy",
+          "Keys": [
+            "tls.crt"
+          ]
+        },
+        {
+          "Material": "sa",
+          "Path": "/etc/kubernetes/pki/sa",
+          "Keys": [
+            "tls.key"
+          ]
+        },
+        {
+          "Material": "controller-manager-kubeconfig",
+          "Path": "/etc/kubernetes/pki/controller-manager-kubeconfig",
+          "Keys": null
+        }
+      ],
+      "Resources": {
+        "requests": {
+          "cpu": "25m",
+          "memory": "64Mi"
+        }
+      }
+    },
+    {
+      "Name": "kube-scheduler",
+      "Image": "registry.k8s.io/kube-scheduler:v1.37.0",
+      "Command": [
+        "kube-scheduler"
+      ],
+      "Args": [
+        "--authentication-kubeconfig=/etc/kubernetes/pki/scheduler-kubeconfig/value",
+        "--authorization-kubeconfig=/etc/kubernetes/pki/scheduler-kubeconfig/value",
+        "--bind-address=0.0.0.0",
+        "--kubeconfig=/etc/kubernetes/pki/scheduler-kubeconfig/value",
+        "--leader-elect=true"
+      ],
+      "Env": null,
+      "Ports": [
+        {
+          "Name": "sched-https",
+          "Port": 10259
+        }
+      ],
+      "Probes": {
+        "Startup": {
+          "Path": "/healthz",
+          "Port": 10259,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 5,
+          "FailureThreshold": 30
+        },
+        "Liveness": {
+          "Path": "/healthz",
+          "Port": 10259,
+          "InitialDelaySeconds": 0,
+          "PeriodSeconds": 10,
+          "FailureThreshold": 8
+        },
+        "Readiness": null
+      },
+      "Mounts": [
+        {
+          "Material": "scheduler-kubeconfig",
+          "Path": "/etc/kubernetes/pki/scheduler-kubeconfig",
+          "Keys": null
+        }
+      ],
+      "Resources": {
+        "requests": {
+          "cpu": "10m",
+          "memory": "32Mi"
+        }
+      }
+    }
+  ],
+  "Material": [
+    {
+      "Name": "ca",
+      "SecretName": "tenant-a-ca",
+      "RestartOnChange": false
+    },
+    {
+      "Name": "proxy",
+      "SecretName": "tenant-a-proxy",
+      "RestartOnChange": false
+    },
+    {
+      "Name": "sa",
+      "SecretName": "tenant-a-sa",
+      "RestartOnChange": false
+    },
+    {
+      "Name": "apiserver",
+      "SecretName": "tenant-a-apiserver",
+      "RestartOnChange": true
+    },
+    {
+      "Name": "kubelet-client",
+      "SecretName": "tenant-a-apiserver-kubelet-client",
+      "RestartOnChange": true
+    },
+    {
+      "Name": "front-proxy-client",
+      "SecretName": "tenant-a-front-proxy-client",
+      "RestartOnChange": true
+    },
+    {
+      "Name": "datastore",
+      "SecretName": "tenant-a-datastore",
+      "RestartOnChange": true
+    },
+    {
+      "Name": "controller-manager-kubeconfig",
+      "SecretName": "tenant-a-controller-manager-kubeconfig",
+      "RestartOnChange": true
+    },
+    {
+      "Name": "scheduler-kubeconfig",
+      "SecretName": "tenant-a-scheduler-kubeconfig",
+      "RestartOnChange": true
+    }
+  ],
+  "Endpoint": {
+    "Host": "198.51.100.241",
+    "Port": 6443
+  }
+}

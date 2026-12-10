@@ -1,0 +1,25 @@
+# config/lab plus the root-material backup to OpenBao. Use ONLY after hack/openbao/setup.sh has been run and the token is a Secret:
+#   kubectl -n arcology-system create secret generic arcology-openbao --from-file=token=$HOME/.config/arcology/openbao-token --from-file=ca.crt=<CA that signed OpenBao's serving certificate: kubectl -n openbao get secret openbao-tls -o jsonpath='{.data.ca\.crt}' | base64 -d>
+# Without the token every new control plane would wait: its root material must be exported before it proceeds.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../lab
+patches:
+- target: {kind: Deployment, name: arcology-controller-manager}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --openbao-addr=https://openbao.openbao.svc:8200
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --openbao-token-file=/etc/arcology/openbao/token
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --openbao-ca-file=/etc/arcology/openbao/ca.crt
+    - op: add
+      path: /spec/template/spec/containers/0/volumeMounts/-
+      value: {name: openbao, mountPath: /etc/arcology/openbao, readOnly: true}
+    - op: add
+      path: /spec/template/spec/volumes/-
+      value: {name: openbao, secret: {secretName: arcology-openbao}}

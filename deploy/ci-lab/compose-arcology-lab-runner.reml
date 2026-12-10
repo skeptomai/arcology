@@ -1,0 +1,34 @@
+; Forgejo Actions runner for the Arcology lab suites (repository-scoped to skeptomai/arcology). STAGED: not installed until the
+; owner decides to; see README.md. Separate compose project from the push CI runner, so either can be removed on its own.
+;
+; Cluster credentials are NOT in the repository or the image. They are files the owner places on lab-host (README, "Credentials"),
+; mounted read-only: a kubeconfig and an ssh key with its known_hosts.
+
+(define lab-data    "/srv/lab-storage/arcology-ci-lab/data")
+(define lab-cache   "/srv/lab-storage/arcology-ci-lab/cache")
+(define lab-secrets "/srv/lab-storage/arcology-ci-lab/secrets")
+(define lab-config  "/srv/lab-storage/opt/arcology-ci-lab/runner-config.yml")
+(define lab-entry   "/srv/lab-storage/opt/arcology-ci-lab/entrypoint.sh")
+
+; 10.90.1-4.0/24 are taken (monitoring, forgejo, openbao, push CI): this one is free.
+(define net-lab (network "arcology-ci-lab" '(subnet "10.90.5.0/24")))
+
+(define-service svc-lab-runner "arcology-lab-runner"
+  :image   "arcology-lab-runner:13.2.2-kubectl1.35.5-ctl1.14.4-prom3.5.4"
+  :network "arcology-ci-lab"
+  :bind    (lab-data    . "/data")
+  :bind    (lab-cache   . "/cache")
+  :bind    (lab-config  . "/etc/arcology-lab-runner.yml")
+  :bind    (lab-entry   . "/entrypoint.sh")
+  :bind-ro (lab-secrets . "/secrets")
+  :env     ("FORGEJO_INTERNAL_URL" . "http://192.0.2.2:3030")
+           ("RUNNER_NAME"          . "arcology-lab-lab-host")
+           ("HOME"                 . "/data/home")
+           ("KUBECONFIG"           . "/secrets/kubeconfig")
+  :command "sh" "/entrypoint.sh"
+  :memory  "4g")
+
+(compose-up
+  (compose
+    net-lab
+    svc-lab-runner))

@@ -1,0 +1,6 @@
+2026-12-06T20:37:50+00:00 start backend=Kata run=3 image=192.0.2.2:5004/arcology/manager:bf09255 commit=bf09255
+2026-12-06T20:37:50+00:00 preflight
+2026-12-06T20:37:52+00:00 fresh controller: delete and redeploy the manager (192.0.2.2:5004/arcology/manager:bf09255)
+2026-12-06T20:38:07+00:00 leak check
+2026-12-06T20:38:08+00:00 acceptance: make acceptance BACKEND=Kata RUN=3
+2026-12-06T21:45:09+00:00 pass backend=Kata run=3 (15 criteria passed; report in acceptance/)

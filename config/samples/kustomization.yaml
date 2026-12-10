@@ -1,0 +1,5 @@
+## Append samples of your project ##
+resources:
+- arcology_v1alpha1_virtualizedcontrolplane.yaml
+- arcology_v1alpha1_virtualizedcontrolplanedatastore.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

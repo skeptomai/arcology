@@ -1,0 +1,45 @@
+; Forgejo Actions runner for Arcology CI (repository-scoped to skeptomai/arcology).
+;
+; Runs on lab-host as its own Pelagos compose project, separate from Forgejo and from the monitoring
+; stack, so it can be stopped or removed without touching either.
+;
+; Jobs run in host mode inside this container, which is capped at 8 GiB of memory. lab-host keeps a
+; large ZFS cache that shrinks under pressure, but it is a shared host, so the cap is deliberate.
+; Install and remove with deploy/ci/install.sh and deploy/ci/uninstall.sh.
+
+;; ── Configuration ─────────────────────────────────────────────────
+
+; Runner state (the credential file, job workspaces) and the persistent build caches.
+(define ci-data       "/srv/lab-storage/arcology-ci/data")
+(define ci-cache      "/srv/lab-storage/arcology-ci/cache")
+; Files installed by install.sh.
+(define ci-config     "/srv/lab-storage/opt/arcology-ci/runner-config.yml")
+(define ci-entrypoint "/srv/lab-storage/opt/arcology-ci/entrypoint.sh")
+
+;; ── Network ───────────────────────────────────────────────────────
+
+; 10.90.1.0/24 monitoring, 10.90.2.0/24 forgejo, 10.90.3.0/24 openbao: this one is free.
+(define net-ci (network "arcology-ci" '(subnet "10.90.4.0/24")))
+
+;; ── Service ───────────────────────────────────────────────────────
+
+(define-service svc-runner "arcology-runner"
+  :image   "arcology-ci-runner:13.2.2-go1.26"
+  :network "arcology-ci"
+  :bind    (ci-data       . "/data")
+  :bind    (ci-cache      . "/cache")
+  :bind    (ci-config     . "/etc/arcology-runner.yml")
+  :bind    (ci-entrypoint . "/entrypoint.sh")
+  ; How the runner container reaches Forgejo: the host's LAN address and published port.
+  :env     ("FORGEJO_INTERNAL_URL" . "http://192.0.2.2:3030")
+           ("RUNNER_NAME"          . "arcology-lab-host")
+           ("HOME"                 . "/data/home")
+  :command "sh" "/entrypoint.sh"
+  :memory  "8g")
+
+;; ── Assemble ──────────────────────────────────────────────────────
+
+(compose-up
+  (compose
+    net-ci
+    svc-runner))

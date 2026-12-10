@@ -1,0 +1,22 @@
+# Image for the Forgejo Actions runner that runs Arcology CI on lab-host.
+#
+# Built on lab-host with `pelagos build` (Dockerfile syntax). The runner executes jobs in "host" mode
+# inside this container, so the container carries what the jobs need: the Go toolchain (the golang
+# image also brings git, curl, make and gcc) and the runner binary itself.
+#
+# The base comes through the local Zot mirror of docker.io. The explicit 1.26-bookworm tag is used
+# because the bare 1.26 tag does not resolve through the mirror.
+FROM 192.0.2.2:5000/library/golang:1.26-bookworm
+
+ARG RUNNER_VERSION=13.2.2
+# SHA-256 of forgejo-runner-13.2.2-linux-amd64, from the release's .sha256 asset. Pinned here so a
+# changed download fails the build.
+ARG RUNNER_SHA256=6b077ccadc22036ba049cea39b09cfbdc5e5ad6000a38f90c83a19e4fb815543
+
+RUN curl -fsSL -o /usr/local/bin/forgejo-runner \
+      "https://code.forgejo.org/forgejo/runner/releases/download/v${RUNNER_VERSION}/forgejo-runner-${RUNNER_VERSION}-linux-amd64" \
+    && echo "${RUNNER_SHA256}  /usr/local/bin/forgejo-runner" | sha256sum -c - \
+    && chmod +x /usr/local/bin/forgejo-runner \
+    && mkdir -p /data /cache
+
+WORKDIR /data

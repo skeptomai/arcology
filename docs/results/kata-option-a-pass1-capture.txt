@@ -1,0 +1,108 @@
+######## N=4 2026-12-03T10:17:48-08:00
+-- /dev/shm
+tmpfs              21876  2928     18948  14% /dev/shm
+MemAvailable:   26580796 kB
+Shmem:           3125036 kB
+-- qemu processes: running / defunct
+5 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=8 2026-12-03T10:19:12-08:00
+-- /dev/shm
+tmpfs              21876  5799     16078  27% /dev/shm
+MemAvailable:   23561036 kB
+Shmem:           6064708 kB
+-- qemu processes: running / defunct
+10 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=12 2026-12-03T10:20:38-08:00
+-- /dev/shm
+tmpfs              21876  7627     14249  35% /dev/shm
+MemAvailable:   21587116 kB
+Shmem:           7938044 kB
+-- qemu processes: running / defunct
+13 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=16 2026-12-03T10:22:02-08:00
+-- /dev/shm
+tmpfs              21876  9977     11899  46% /dev/shm
+MemAvailable:   19086072 kB
+Shmem:          10345284 kB
+-- qemu processes: running / defunct
+17 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=20 2026-12-03T10:23:25-08:00
+-- /dev/shm
+tmpfs              21876 12348      9529  57% /dev/shm
+MemAvailable:   16528720 kB
+Shmem:          12772816 kB
+-- qemu processes: running / defunct
+21 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=24 2026-12-03T10:24:49-08:00
+-- /dev/shm
+tmpfs              21876 15224      6653  70% /dev/shm
+MemAvailable:   13420556 kB
+Shmem:          15719196 kB
+-- qemu processes: running / defunct
+26 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=28 2026-12-03T10:26:13-08:00
+-- /dev/shm
+tmpfs              21876 17050      4827  78% /dev/shm
+MemAvailable:   11468880 kB
+Shmem:          17589924 kB
+-- qemu processes: running / defunct
+29 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=32 2026-12-03T10:27:42-08:00
+-- /dev/shm
+tmpfs              21876 19435      2442  89% /dev/shm
+MemAvailable:    8926500 kB
+Shmem:          20032936 kB
+-- qemu processes: running / defunct
+33 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
+######## N=36 2026-12-03T10:33:48-08:00
+-- /dev/shm
+tmpfs              21876 19460      2416  89% /dev/shm
+MemAvailable:    8896940 kB
+Shmem:          20059380 kB
+-- qemu processes: running / defunct
+33 running, 0 defunct
+-- kernel messages matching memory/shm/bus/oom/qemu (last 30)
+[Mon Nov 30 08:14:41 2026] ACPI: SSDT 0x000000006FBFC000 00013E (v02 HP     ShmTable 00000001 INTL 20200717)
+[Mon Nov 30 08:14:41 2026] devtmpfs: initialized
+-- pelagos-cri journal, last 15 min, lines about signals, exits, space or qemu (last 40)
+-- kata/shim logs mentioning bus, enospc, signal (last 25)
