@@ -31,6 +31,11 @@ An *arcology* is Paolo Soleri's term for a compact, dense, self-contained habita
 - The lab harness and CI (`hack/lab`, `hack/ci`, `deploy/ci*`, `.forgejo`) describe the author's lab. Hostnames and addresses in them are placeholders
   (`lab-host`, `lab-nodeN`, `192.0.2.0/24`, `198.51.100.0/24`); adapt them before use. The unit tests and `make test` do not need a lab.
 
+## Maintenance
+
+This repository is published as a reference and is not actively maintained. Issues and pull requests may go unanswered. Forks are welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
 ## Design
 
 - Design: [docs/design.md](docs/design.md)
