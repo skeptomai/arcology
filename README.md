@@ -27,7 +27,7 @@ An *arcology* is Paolo Soleri's term for a compact, dense, self-contained habita
 - Measured on one six-node cluster of small machines, with light load. Nothing here is a many-tenant or heavy-load figure.
 - The Kata and KubeVirt backends were validated on the Pelagos container runtime, not on containerd. Whether they behave the same on containerd is untested.
 - Kata keeps guest memory in a node tmpfs (`/dev/shm`) that is capped at half the RAM by default. Size it for the number of control planes per node
-  (see [docs/kata-design-review.md](docs/kata-design-review.md) and the [paper](https://github.com/skeptomai/k3s-experiments/blob/master/docs/hosted-control-plane-isolation.md)).
+  (see [docs/kata-shm-sizing.md](docs/kata-shm-sizing.md), [docs/kata-design-review.md](docs/kata-design-review.md) and the [paper](https://github.com/skeptomai/k3s-experiments/blob/master/docs/hosted-control-plane-isolation.md)).
 - The lab harness and CI (`hack/lab`, `hack/ci`, `deploy/ci*`, `.forgejo`) describe the author's lab. Hostnames and addresses in them are placeholders
   (`lab-host`, `lab-nodeN`, `192.0.2.0/24`, `198.51.100.0/24`); adapt them before use. The unit tests and `make test` do not need a lab.
 

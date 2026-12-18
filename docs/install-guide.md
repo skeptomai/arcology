@@ -56,8 +56,9 @@ Workers join with the join token in `<name>-join-token` (see the tutorial and [o
 | Kata | `Kata` | tenants must be isolated at the VM level | 32 clean with a slot cap, collapse at 38 without; 25 at default `/dev/shm` |
 | KubeVirt | `KubeVirt` | VM isolation with live migration | 12 by memory request (sizing, see [kubevirt-design-review.md](kubevirt-design-review.md)) |
 
-**Kata nodes must be configured deliberately.** Guest memory lives in `/dev/shm`; when it fills, every Kata pod on the node fails together (pelagos#659, still open).
-Cap the number of Kata control planes per node below the `/dev/shm` capacity (about 590 MB per control plane) or raise the `/dev/shm` size, and alert on its use.
+**Kata nodes must be configured deliberately.** Guest memory lives in `/dev/shm`; when it fills, every Kata pod on the node fails together unless the runtime refuses the pod first
+(Pelagos 0.65.120 and later do; pelagos#659). Cap the number of Kata control planes per node below the `/dev/shm` capacity (about 590 MiB per control plane) or raise the `/dev/shm` size
+persistently, and alert on its use. How to size it, and what the refusal looks like: [kata-shm-sizing.md](kata-shm-sizing.md).
 
 ## Uninstall
 
