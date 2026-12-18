@@ -55,8 +55,11 @@ WantedBy=multi-user.target
 ```
 
 Run `systemctl daemon-reload && systemctl enable --now shm-size.service`, then check `findmnt /dev/shm`. Adjust `Before=` for your runtime
-(for Pelagos: `pelagos-cri.service`). The Pelagos project tracks a warning and an opt-in persistent resize in its shim-handlers script
-(pelagos#669); link it here once it ships.
+(for Pelagos: `pelagos-cri.service`).
+
+On Pelagos 0.65.121 and later, the shim-handlers script does this for you: `pelagos-cri-shim-handlers add kata=... --size-dev-shm 70%` installs the same kind of
+unit, and without that flag it warns when `/dev/shm` is too small for the pod count you expect (`--shm-pods N`). See
+[pelagos#669](https://github.com/pelagos-containers/pelagos/issues/669) and the Pelagos `docs/SHIM_HANDLERS_GUIDE.md`.
 
 ## What an operator sees when it is too small
 
